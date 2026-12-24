@@ -50,6 +50,7 @@ button:active{transform:scale(.94)}
  <button class="action" onclick="hint()">💡 Hint</button>
  <button class="action" onclick="restart()">↻ Restart</button>
 </div>
+ <button class="action" onclick="soundOn=!soundOn;this.textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF'">🔊 Sound ON</button>
 
 <script>
 const symbols=["↑","→","↓","←"];
@@ -105,14 +106,17 @@ function render(){
 
 function removeArrow(a){
  if(!canExit(a)){
+  playSound(180,0.2);
   document.getElementById("message").textContent="❌ रास्ता बंद है! दूसरा तीर चुनो।";
   return;
  }
  a.active=false;
+ playSound(650,0.12);
  score+=10;
  document.getElementById("message").textContent="✅ Great move!";
  render();
  if(arrows.every(x=>!x.active)){
+  playSound(900,0.35);
   document.getElementById("message").textContent="🎉 Level Complete!";
   setTimeout(()=>{
    level++;
@@ -133,7 +137,23 @@ function restart(){
  render();
  document.getElementById("message").textContent="Level restarted!";
 }
+let soundOn = true;
+let audioCtx;
 
+function playSound(freq=600,duration=0.12){
+  if(!soundOn) return;
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state==="suspended") audioCtx.resume();
+  const osc=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  osc.frequency.value=freq;
+  gain.gain.setValueAtTime(0.12,audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime+duration);
+}
 createLevel();
 </script>
 </body>
